@@ -2,15 +2,15 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { USES, type UseId } from "../data/styles";
-import { BOX_KINDS, BOXES, boxesInReadingOrder, boxesToLines, writeBlockPrompt, type BoxKind, type WireBox } from "../lib/blocks";
+import { BOX_KINDS, BOXES, boxTitle, boxesInReadingOrder, boxesToLines, writeBlockPrompt, type BoxKind, type WireBox } from "../lib/blocks";
 import { useAuth } from "./AuthProvider";
 import { CopyButton } from "./CopyButton";
 import { ThemeToggle } from "./ThemeToggle";
 
 const START: WireBox[] = [
-  { id: "1", kind: "header", x: 4, y: 4, w: 92, h: 12 },
-  { id: "2", kind: "hero", x: 4, y: 20, w: 92, h: 40 },
-  { id: "3", kind: "cards", x: 4, y: 66, w: 92, h: 28 },
+  { id: "1", kind: "header", name: "Header", x: 4, y: 4, w: 92, h: 12 },
+  { id: "2", kind: "hero", name: "Hero", x: 4, y: 20, w: 92, h: 40 },
+  { id: "3", kind: "cards", name: "Cards", x: 4, y: 66, w: 92, h: 28 },
 ];
 
 const ADDED: Record<BoxKind, { w: number; h: number }> = {
@@ -27,19 +27,6 @@ function clamp(value: number, min: number, max: number) {
   return Math.min(Math.max(value, min), max);
 }
 
-function snapTo(value: number, targets: number[]) {
-  let best = value;
-  let gap = SNAP;
-  for (const target of targets) {
-    const distance = Math.abs(value - target);
-    if (distance < gap) {
-      gap = distance;
-      best = target;
-    }
-  }
-  return best;
-}
-
 function axisTargets(boxes: WireBox[], edge: "x" | "y", size: "w" | "h") {
   const targets = [0, 4, 50, 96, 100];
   for (const box of boxes) {
@@ -49,24 +36,37 @@ function axisTargets(boxes: WireBox[], edge: "x" | "y", size: "w" | "h") {
 }
 
 function snapMove(pos: number, size: number, targets: number[], min: number, max: number) {
-  const edges = [
-    { at: pos, next: pos },
-    { at: pos + size, next: pos },
-    { at: pos + size / 2, next: pos },
-  ];
+  const edges = [pos, pos + size, pos + size / 2];
   let best = pos;
+  let guide: number | null = null;
   let gap = SNAP;
   for (const edge of edges) {
     for (const target of targets) {
-      const distance = Math.abs(edge.at - target);
+      const distance = Math.abs(edge - target);
       if (distance < gap) {
         gap = distance;
-        const shift = target - edge.at;
-        best = pos + shift;
+        best = pos + (target - edge);
+        guide = target;
       }
     }
   }
-  return clamp(best, min, max);
+  const next = clamp(best, min, max);
+  return { pos: next, guide: Math.abs(next - best) < 0.05 ? guide : null };
+}
+
+function snapEdge(value: number, targets: number[]) {
+  let best = value;
+  let guide: number | null = null;
+  let gap = SNAP;
+  for (const target of targets) {
+    const distance = Math.abs(value - target);
+    if (distance < gap) {
+      gap = distance;
+      best = target;
+      guide = target;
+    }
+  }
+  return { value: best, guide };
 }
 
 function freshStart() {
@@ -93,6 +93,7 @@ export function Builder({
     box: WireBox;
     width: number;
     height: number;
+    before: WireBox[];
   } | null>(null);
   const [active, setActive] = useState("1");
   const [name, setName] = useState("New specimen");
@@ -102,6 +103,14 @@ export function Builder({
   const [accent, setAccent] = useState("#9c3418");
   const [brief, setBrief] = useState("");
   const [boxes, setBoxes] = useState<WireBox[]>(freshStart);
+  const [guides, setGuides] = useState<{ x: number | null; y: number | null }>({ x: null, y: null });
+  const [canUndo, setCanUndo] = useState(false);
+  const history = useRef<WireBox[][]>([]);
+  const boxesRef = useRef(boxes);
+  const activeRef = useRef(active);
+  const naming = useRef<string | null>(null);
+  boxesRef.current = boxes;
+  activeRef.current = active;
   const [shortPrompt, setShortPrompt] = useState("");
   const [fullPrompt, setFullPrompt] = useState("");
   const [promptsTouched, setPromptsTouched] = useState(false);
@@ -119,6 +128,59 @@ export function Builder({
     setFullPrompt(written.fullPrompt);
   }, [promptsTouched, written]);
 
+  function remember() {
+    history.current.push(boxesRef.current.map((box) => ({ ...box })));
+    if (history.current.length > 40) history.current.shift();
+    setCanUndo(true);
+  }
+
+  function undo() {
+    const previous = history.current.pop();
+    setCanUndo(history.current.length > 0);
+    if (!previous) return;
+    boxesRef.current = previous;
+    setBoxes(previous);
+    setActive((current) => (previous.some((box) => box.id === current) ? current : previous[0]?.id ?? ""));
+    setGuides({ x: null, y: null });
+  }
+
+  useEffect(() => {
+    function onKey(event: KeyboardEvent) {
+      const target = event.target as HTMLElement | null;
+      const typing = !!target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable);
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "z" && !event.shiftKey && !typing) {
+        event.preventDefault();
+        undo();
+        return;
+      }
+      if (typing) return;
+      const step = event.shiftKey ? 4 : 1;
+      const move = {
+        ArrowLeft: [-step, 0],
+        ArrowRight: [step, 0],
+        ArrowUp: [0, -step],
+        ArrowDown: [0, step],
+      } as const;
+      const delta = move[event.key as keyof typeof move];
+      const id = activeRef.current;
+      if (!delta || !id) return;
+      event.preventDefault();
+      remember();
+      const next = boxesRef.current.map((box) => {
+        if (box.id !== id) return box;
+        return {
+          ...box,
+          x: clamp(box.x + delta[0], 0, 100 - box.w),
+          y: clamp(box.y + delta[1], 0, 100 - box.h),
+        };
+      });
+      boxesRef.current = next;
+      setBoxes(next);
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
   function toggleUse(id: UseId) {
     setUses((current) => {
       if (current.includes(id)) {
@@ -131,39 +193,81 @@ export function Builder({
   }
 
   function addBox(kind: BoxKind) {
-    if (boxes.length >= 8) return;
+    if (boxesRef.current.length >= 8) return;
+    remember();
     const id = String(nextId.current);
     nextId.current += 1;
     const size = ADDED[kind];
-    const x = clamp(8 + (boxes.length % 3) * 6, 0, 100 - size.w);
-    const y = clamp(8 + boxes.length * 7, 0, 100 - size.h);
+    const count = boxesRef.current.length;
+    const x = clamp(8 + (count % 3) * 6, 0, 100 - size.w);
+    const y = clamp(8 + count * 7, 0, 100 - size.h);
+    const next = [...boxesRef.current, { id, kind, name: BOXES[kind].label, x, y, ...size }];
+    boxesRef.current = next;
     setActive(id);
-    setBoxes((current) => [...current, { id, kind, x, y, ...size }]);
+    setBoxes(next);
+  }
+
+  function duplicateBox() {
+    if (boxesRef.current.length >= 8) return;
+    const source = boxesRef.current.find((box) => box.id === activeRef.current);
+    if (!source) return;
+    remember();
+    const id = String(nextId.current);
+    nextId.current += 1;
+    const copy = {
+      ...source,
+      id,
+      x: clamp(source.x + 3, 0, 100 - source.w),
+      y: clamp(source.y + 3, 0, 100 - source.h),
+    };
+    const next = [...boxesRef.current, copy];
+    boxesRef.current = next;
+    setActive(id);
+    setBoxes(next);
   }
 
   function removeBox(id: string) {
-    setBoxes((current) => current.filter((box) => box.id !== id));
+    remember();
+    const next = boxesRef.current.filter((box) => box.id !== id);
+    boxesRef.current = next;
+    setBoxes(next);
     setActive((current) => (current === id ? "" : current));
   }
 
+  function renameBox(id: string, value: string) {
+    if (naming.current !== id) {
+      remember();
+      naming.current = id;
+    }
+    const next = boxesRef.current.map((box) => (box.id === id ? { ...box, name: value.slice(0, 32) } : box));
+    boxesRef.current = next;
+    setBoxes(next);
+  }
+
   function resetTemplate() {
+    remember();
     nextId.current = 4;
-    setBoxes(freshStart());
+    const next = freshStart();
+    boxesRef.current = next;
+    setBoxes(next);
     setActive("1");
+    setGuides({ x: null, y: null });
   }
 
   function alignBox(edge: "left" | "center" | "right" | "top" | "middle" | "bottom") {
-    setBoxes((current) =>
-      current.map((box) => {
-        if (box.id !== active) return box;
-        if (edge === "left") return { ...box, x: 4 };
-        if (edge === "right") return { ...box, x: clamp(96 - box.w, 0, 100 - box.w) };
-        if (edge === "center") return { ...box, x: (100 - box.w) / 2 };
-        if (edge === "top") return { ...box, y: 4 };
-        if (edge === "bottom") return { ...box, y: clamp(96 - box.h, 0, 100 - box.h) };
-        return { ...box, y: (100 - box.h) / 2 };
-      }),
-    );
+    if (!activeRef.current) return;
+    remember();
+    const next = boxesRef.current.map((box) => {
+      if (box.id !== activeRef.current) return box;
+      if (edge === "left") return { ...box, x: 4 };
+      if (edge === "right") return { ...box, x: clamp(96 - box.w, 0, 100 - box.w) };
+      if (edge === "center") return { ...box, x: (100 - box.w) / 2 };
+      if (edge === "top") return { ...box, y: 4 };
+      if (edge === "bottom") return { ...box, y: clamp(96 - box.h, 0, 100 - box.h) };
+      return { ...box, y: (100 - box.h) / 2 };
+    });
+    boxesRef.current = next;
+    setBoxes(next);
   }
 
   function beginDrag(event: React.PointerEvent, id: string, mode: "move" | "resize") {
@@ -180,6 +284,7 @@ export function Builder({
       box: { ...box },
       width: sheet.width,
       height: sheet.height,
+      before: boxesRef.current.map((item) => ({ ...item })),
     };
     setActive(id);
     setBoxes((current) => {
@@ -200,28 +305,46 @@ export function Builder({
     const dy = ((event.clientY - drag.y) / drag.height) * 100;
     setBoxes((current) => {
       const others = current.filter((box) => box.id !== drag.id);
-      return current.map((box) => {
+      let guideX: number | null = null;
+      let guideY: number | null = null;
+      const next = current.map((box) => {
         if (box.id !== drag.id) return box;
         if (drag.mode === "move") {
-          return {
-            ...box,
-            x: snapMove(drag.box.x + dx, drag.box.w, axisTargets(others, "x", "w"), 0, 100 - drag.box.w),
-            y: snapMove(drag.box.y + dy, drag.box.h, axisTargets(others, "y", "h"), 0, 100 - drag.box.h),
-          };
+          const x = snapMove(drag.box.x + dx, drag.box.w, axisTargets(others, "x", "w"), 0, 100 - drag.box.w);
+          const y = snapMove(drag.box.y + dy, drag.box.h, axisTargets(others, "y", "h"), 0, 100 - drag.box.h);
+          guideX = x.guide;
+          guideY = y.guide;
+          return { ...box, x: x.pos, y: y.pos };
         }
-        const right = snapTo(drag.box.x + drag.box.w + dx, axisTargets(others, "x", "w"));
-        const bottom = snapTo(drag.box.y + drag.box.h + dy, axisTargets(others, "y", "h"));
+        const right = snapEdge(drag.box.x + drag.box.w + dx, axisTargets(others, "x", "w"));
+        const bottom = snapEdge(drag.box.y + drag.box.h + dy, axisTargets(others, "y", "h"));
+        guideX = right.guide;
+        guideY = bottom.guide;
         return {
           ...box,
-          w: clamp(right - drag.box.x, 10, 100 - drag.box.x),
-          h: clamp(bottom - drag.box.y, 8, 100 - drag.box.y),
+          w: clamp(right.value - drag.box.x, 10, 100 - drag.box.x),
+          h: clamp(bottom.value - drag.box.y, 8, 100 - drag.box.y),
         };
       });
+      boxesRef.current = next;
+      setGuides({ x: guideX, y: guideY });
+      return next;
     });
   }
 
   function endDrag() {
+    const drag = dragRef.current;
     dragRef.current = null;
+    setGuides({ x: null, y: null });
+    if (!drag?.before) return;
+    const now = boxesRef.current.find((box) => box.id === drag.id);
+    const before = drag.before.find((box) => box.id === drag.id);
+    if (!now || !before) return;
+    const moved = now.x !== before.x || now.y !== before.y || now.w !== before.w || now.h !== before.h;
+    if (!moved) return;
+    history.current.push(drag.before);
+    if (history.current.length > 40) history.current.shift();
+    setCanUndo(true);
   }
 
   async function onPublish(event: React.FormEvent) {
@@ -262,6 +385,9 @@ export function Builder({
           </div>
           <div className="makeActions">
             <ThemeToggle theme={theme} onToggle={onToggleTheme} />
+            <button type="button" className="textBtn" onClick={undo} disabled={!canUndo}>
+              Undo
+            </button>
             <button type="button" className="textBtn" onClick={resetTemplate}>
               Reset template
             </button>
@@ -290,6 +416,8 @@ export function Builder({
                 onPointerUp={endDrag}
                 onPointerCancel={endDrag}
               >
+                {guides.x != null ? <i className="guide guideX" style={{ left: `${guides.x}%` }} /> : null}
+                {guides.y != null ? <i className="guide guideY" style={{ top: `${guides.y}%` }} /> : null}
                 {boxes.map((box) => (
                   <div
                     key={box.id}
@@ -309,9 +437,8 @@ export function Builder({
                         <i />
                         <i />
                       </span>
-                    ) : (
-                      <span>{BOXES[box.kind].label}</span>
-                    )}
+                    ) : null}
+                    <span className="pieceName">{boxTitle(box)}</span>
                     {box.kind === "header" ? <i className="pieceRule" /> : null}
                     <i
                       className="grip"
@@ -323,8 +450,11 @@ export function Builder({
             </div>
             </div>
             <div className="sheetFoot">
-            <p className="formNote">Drag a piece to move it. Drag the corner to resize it. Edges snap to each other.</p>
+            <p className="formNote">Drag a piece to move it. Drag the corner to resize it. Arrow keys nudge the selected box.</p>
             <div className="alignRow">
+              <button type="button" className="copy" disabled={!active || boxes.length >= 8} onClick={duplicateBox}>
+                Duplicate
+              </button>
               {(
                 [
                   ["left", "Left"],
@@ -347,6 +477,16 @@ export function Builder({
                   <span>
                     {index + 1}. {BOXES[box.kind].label}
                   </span>
+                  <input
+                    className="boxName"
+                    value={box.name}
+                    maxLength={32}
+                    aria-label={`Name for ${BOXES[box.kind].label}`}
+                    onChange={(event) => renameBox(box.id, event.target.value)}
+                    onBlur={() => {
+                      naming.current = null;
+                    }}
+                  />
                   <button type="button" className="textBtn" onClick={() => removeBox(box.id)}>
                     Remove
                   </button>

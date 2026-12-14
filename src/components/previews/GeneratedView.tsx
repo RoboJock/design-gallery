@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
 import type { StylePreviewConfig } from "../../data/styles";
-import { BOXES, linesToBoxes, type BoxKind } from "../../lib/blocks";
+import { boxTitle, linesToBoxes, type BoxKind } from "../../lib/blocks";
 import { fontFamily } from "../../lib/layouts";
 import styles from "./generated.module.css";
 
@@ -406,9 +406,8 @@ function WireBlocks({ lines, page }: { lines: Record<string, string>; page: stri
               <i />
               <i />
             </>
-          ) : (
-            <span>{BOXES[box.kind].label}</span>
-          )}
+          ) : null}
+          <span>{boxTitle(box)}</span>
         </div>
       ))}
     </>

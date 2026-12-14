@@ -30,11 +30,17 @@ export const BOXES: Record<BoxKind, { label: string; note: string }> = {
 export type WireBox = {
   id: string;
   kind: BoxKind;
+  name: string;
   x: number;
   y: number;
   w: number;
   h: number;
 };
+
+export function boxTitle(box: WireBox) {
+  const custom = box.name.trim();
+  return custom || BOXES[box.kind].label;
+}
 
 const STACK = [
   { x: 4, y: 4, w: 92, h: 12 },
@@ -51,11 +57,14 @@ function round(value: number) {
 }
 
 export function boxesToLines(boxes: WireBox[]): PreviewLine[] {
-  return boxes.slice(0, 8).map((box, index) => ({
-    key: `b${index + 1}`,
-    label: BOXES[box.kind].label,
-    text: `${box.kind}|${round(box.x)}|${round(box.y)}|${round(box.w)}|${round(box.h)}`,
-  }));
+  return boxes.slice(0, 8).map((box, index) => {
+    const title = boxTitle(box).replace(/\|/g, " ").slice(0, 40);
+    return {
+      key: `b${index + 1}`,
+      label: title,
+      text: `${box.kind}|${round(box.x)}|${round(box.y)}|${round(box.w)}|${round(box.h)}|${title}`,
+    };
+  });
 }
 
 export function linesToBoxes(lines: Record<string, string>): WireBox[] {
@@ -63,12 +72,12 @@ export function linesToBoxes(lines: Record<string, string>): WireBox[] {
     .filter(([key]) => /^b\d+$/.test(key))
     .sort((a, b) => a[0].localeCompare(b[0], undefined, { numeric: true }))
     .flatMap(([key, value], index) => {
-      const [kind, x, y, w, h] = value.split("|");
+      const [kind, x, y, w, h, ...rest] = value.split("|");
       if (!isBoxKind(kind)) return [];
       const numbers = [x, y, w, h].map(Number);
       const spot = STACK[index] ?? { x: 8, y: Math.min(8 + index * 12, 72), w: 42, h: 18 };
       const placed = numbers.every((number) => Number.isFinite(number)) ? { x: numbers[0], y: numbers[1], w: numbers[2], h: numbers[3] } : spot;
-      return [{ id: key, kind, ...placed }];
+      return [{ id: key, kind, name: rest.join("|").slice(0, 40), ...placed }];
     });
 }
 
@@ -92,7 +101,7 @@ export function writeBlockPrompt(input: {
     .join(", ")
     .toLowerCase();
   const ordered = [...input.boxes].sort((a, b) => a.y - b.y || a.x - b.x);
-  const regions = ordered.map((box) => BOXES[box.kind].label.toLowerCase());
+  const regions = ordered.map((box) => boxTitle(box).toLowerCase());
   const regionList = regions.length ? regions.join(", ") : "none yet";
   const withBrief = brief ? ` Brief: ${brief.replace(/[.]+$/, "")}.` : "";
   const base = `Design a ${useLabel} screen called ${name}. Page ${input.page}, type ${input.ink}, accent ${input.accent}. Regions: ${regionList}.`;
@@ -103,7 +112,7 @@ export function writeBlockPrompt(input: {
     ? ordered
         .map((box, index) => {
           const place = `It sits ${Math.round(box.x)}% from the left and ${Math.round(box.y)}% from the top, about ${Math.round(box.w)}% wide and ${Math.round(box.h)}% tall.`;
-          return `${index + 1}. ${BOXES[box.kind].label}. ${BOXES[box.kind].note} ${place}`;
+          return `${index + 1}. ${boxTitle(box)}. ${BOXES[box.kind].note} ${place}`;
         })
         .join("\n")
     : "No regions yet.";
