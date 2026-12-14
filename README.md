@@ -6,6 +6,8 @@ The gallery reads from `src/data/styles.ts`. It does not need a backend. Favorit
 
 This matches the table app: Next.js static export (`output: "export"`) and Firebase Hosting of the `out/` folder. No Cloud Functions. No phone sign-in. Spark plan only.
 
+The Firebase project is `design-gallery-04fb`. The public site is [https://design-gallery-04fb.web.app](https://design-gallery-04fb.web.app).
+
 ## Run it
 
 ```bash
@@ -23,14 +25,11 @@ The static site lands in `out/`.
 
 ## Deploy
 
-Use a new Firebase project on the Spark plan. Do not deploy this site into the table project.
+The site deploys to `design-gallery-04fb`. Do not deploy it into the table project.
 
 ```bash
 npm install -g firebase-tools
 firebase login
-firebase use --add
 npm run build
 firebase deploy --only hosting
 ```
-
-When `firebase use --add` asks, create or pick a Spark project and say yes to hosting. Leave Functions and Firestore off.
