@@ -506,12 +506,67 @@ h1 {
   width: 160px;
 }
 
-.tuneRow input[type="color"] {
+.colorSwatch {
   width: 44px;
   height: 28px;
   padding: 0;
   border: 1px solid var(--text);
-  background: transparent;
+  cursor: pointer;
+}
+
+.colorSwatch:focus-visible {
+  outline: 2px solid var(--rust);
+  outline-offset: 2px;
+}
+
+.colorPop {
+  position: fixed;
+  z-index: 80;
+  width: 220px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  background: var(--paper);
+  border: 1px solid var(--text);
+}
+
+.colorPad,
+.colorHue {
+  position: relative;
+  touch-action: none;
+  user-select: none;
+}
+
+.colorPad {
+  height: 140px;
+  cursor: crosshair;
+}
+
+.colorHue {
+  height: 14px;
+  cursor: pointer;
+  background: linear-gradient(to right, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00);
+}
+
+.colorThumb {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  border: 2px solid #fff;
+  box-shadow: 0 0 0 1px #1c1612;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.colorHex {
+  width: 100%;
+  border: 1px solid var(--text);
+  background: var(--field);
+  color: var(--text);
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
+  font-size: 13px;
+  padding: 6px 8px;
 }
 
 .tuneField {

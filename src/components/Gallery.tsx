@@ -7,6 +7,7 @@ import { linesFor, specFor } from "../lib/spec";
 import { wildShots } from "../lib/wildShots";
 import { AuthProvider, useAuth } from "./AuthProvider";
 import { Builder } from "./Builder";
+import { ColorField } from "./ColorField";
 import { CopyButton } from "./CopyButton";
 import { PreviewStage } from "./PreviewStage";
 import { StylePreview } from "./previews";
@@ -302,14 +303,12 @@ function StyleArticle({
                 onChange={(event) => setScale(Number(event.target.value))}
               />
             </label>
-            <label>
+            <ColorField label="Text color" value={ink} onChange={setInk}>
               Text
-              <input type="color" value={ink} aria-label="Text color" onChange={(event) => setInk(event.target.value)} />
-            </label>
-            <label>
+            </ColorField>
+            <ColorField label="Page color" value={page} onChange={setPage}>
               Page
-              <input type="color" value={page} aria-label="Page color" onChange={(event) => setPage(event.target.value)} />
-            </label>
+            </ColorField>
           </div>
           {style.preview?.layout === "wire"
             ? null

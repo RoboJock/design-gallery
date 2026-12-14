@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { USES, type UseId } from "../data/styles";
 import { BOX_KINDS, BOXES, boxTitle, boxesInReadingOrder, boxesToLines, writeBlockPrompt, type BoxKind, type WireBox } from "../lib/blocks";
 import { useAuth } from "./AuthProvider";
+import { ColorField } from "./ColorField";
 import { CopyButton } from "./CopyButton";
 
 const START: WireBox[] = [
@@ -509,23 +510,15 @@ export function Builder({ onClose }: { onClose: () => void }) {
 
             <p className="sectionLabel">Colors</p>
             <div className="tuneRow">
-              <label>
+              <ColorField label="Page color" value={page} onChange={setPage}>
                 Page
-                <input type="color" value={page} aria-label="Page color" onChange={(event) => setPage(event.target.value)} />
-              </label>
-              <label>
+              </ColorField>
+              <ColorField label="Text color" value={ink} onChange={setInk}>
                 Text
-                <input type="color" value={ink} aria-label="Text color" onChange={(event) => setInk(event.target.value)} />
-              </label>
-              <label>
+              </ColorField>
+              <ColorField label="Accent color" value={accent} onChange={setAccent}>
                 Accent
-                <input
-                  type="color"
-                  value={accent}
-                  aria-label="Accent color"
-                  onChange={(event) => setAccent(event.target.value)}
-                />
-              </label>
+              </ColorField>
             </div>
 
             <label className="tuneField">
