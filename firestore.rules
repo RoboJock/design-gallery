@@ -1,0 +1,106 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function hexOk(value) {
+      return value is string && value.matches('^#[0-9a-fA-F]{6}$');
+    }
+
+    function layoutOk(value) {
+      return value in [
+        'poster', 'split', 'center', 'ticket', 'form', 'stack', 'rows', 'window', 'log',
+        'board', 'stats', 'table', 'manual', 'columns', 'list', 'shop', 'receipt', 'quote',
+        'essay', 'letter', 'chat', 'feed', 'covers', 'groups', 'search', 'profile', 'ledger'
+      ];
+    }
+
+    function fontOk(value) {
+      return value in ['plex', 'news', 'mono', 'archivo', 'cinzel', 'anton'];
+    }
+
+    function useOk(value) {
+      return value in [
+        'landing', 'dashboard', 'form-heavy', 'marketing', 'docs',
+        'shop', 'social', 'reading', 'settings', 'search'
+      ];
+    }
+
+    function usesOk(uses) {
+      return uses is list
+        && uses.size() >= 1
+        && uses.size() <= 3
+        && useOk(uses[0])
+        && (uses.size() < 2 || useOk(uses[1]))
+        && (uses.size() < 3 || useOk(uses[2]));
+    }
+
+    function lineOk(line) {
+      return line.keys().hasOnly(['key', 'label', 'text', 'rows'])
+        && line.key is string && line.key.size() > 0 && line.key.size() <= 20
+        && line.label is string && line.label.size() > 0 && line.label.size() <= 40
+        && line.text is string && line.text.size() <= 280
+        && (!('rows' in line) || (line.rows is int && line.rows >= 1 && line.rows <= 6));
+    }
+
+    function linesOk(lines) {
+      return lines is list
+        && lines.size() >= 1
+        && lines.size() <= 12
+        && lineOk(lines[0])
+        && (lines.size() < 2 || lineOk(lines[1]))
+        && (lines.size() < 3 || lineOk(lines[2]))
+        && (lines.size() < 4 || lineOk(lines[3]))
+        && (lines.size() < 5 || lineOk(lines[4]))
+        && (lines.size() < 6 || lineOk(lines[5]))
+        && (lines.size() < 7 || lineOk(lines[6]))
+        && (lines.size() < 8 || lineOk(lines[7]))
+        && (lines.size() < 9 || lineOk(lines[8]))
+        && (lines.size() < 10 || lineOk(lines[9]))
+        && (lines.size() < 11 || lineOk(lines[10]))
+        && (lines.size() < 12 || lineOk(lines[11]));
+    }
+
+    function designOk(data) {
+      return data.keys().hasOnly([
+          'name', 'uses', 'layout', 'page', 'ink', 'accent', 'font', 'radius',
+          'lines', 'shortPrompt', 'fullPrompt', 'ownerId', 'createdAt'
+        ])
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 60
+        && usesOk(data.uses)
+        && layoutOk(data.layout)
+        && hexOk(data.page) && hexOk(data.ink) && hexOk(data.accent)
+        && fontOk(data.font)
+        && data.radius is int && data.radius >= 0 && data.radius <= 24
+        && linesOk(data.lines)
+        && data.shortPrompt is string && data.shortPrompt.size() >= 1 && data.shortPrompt.size() <= 400
+        && data.fullPrompt is string && data.fullPrompt.size() >= 1 && data.fullPrompt.size() <= 2000
+        && data.ownerId == request.auth.uid;
+    }
+
+    match /designs/{id} {
+      allow read: if true;
+      allow create: if signedIn()
+        && designOk(request.resource.data)
+        && request.resource.data.createdAt == request.time;
+      allow update: if signedIn()
+        && resource.data.ownerId == request.auth.uid
+        && designOk(request.resource.data)
+        && request.resource.data.createdAt == resource.data.createdAt;
+      allow delete: if signedIn() && resource.data.ownerId == request.auth.uid;
+    }
+
+    match /users/{uid}/favorites/{styleId} {
+      allow read: if signedIn() && request.auth.uid == uid;
+      allow create, update: if signedIn()
+        && request.auth.uid == uid
+        && styleId.size() >= 1
+        && styleId.size() <= 80
+        && request.resource.data.keys().hasOnly(['createdAt'])
+        && request.resource.data.createdAt == request.time;
+      allow delete: if signedIn() && request.auth.uid == uid;
+    }
+  }
+}

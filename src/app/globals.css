@@ -1,9 +1,26 @@
-:root {
+:root,
+[data-theme="light"] {
   --paper: #efe6d6;
-  --ink: #1c1612;
+  --text: #1c1612;
   --muted: #5e564c;
   --rule: #1c1612;
   --rust: #9c3418;
+  --field: #fffdf8;
+  --hairline: rgb(28 22 18 / 18%);
+  --scrim: rgb(28 22 18 / 48%);
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  --paper: #1a1613;
+  --text: #f3eadf;
+  --muted: #b3a89c;
+  --rule: #f3eadf;
+  --rust: #e07a55;
+  --field: #241f1b;
+  --hairline: rgb(243 234 223 / 18%);
+  --scrim: rgb(0 0 0 / 62%);
+  color-scheme: dark;
 }
 
 * {
@@ -16,7 +33,7 @@ html {
 
 body {
   margin: 0;
-  color: var(--ink);
+  color: var(--text);
   background: var(--paper);
   font-family: var(--font-plex-sans), "Segoe UI", sans-serif;
   font-size: 16px;
@@ -46,16 +63,112 @@ h1 {
   line-height: 0.9;
 }
 
+.mast {
+  text-align: center;
+}
+
 .lede {
   max-width: 46rem;
-  margin: 16px 0 0;
+  margin: 16px auto 0;
   font-size: 18px;
+}
+
+.topbar {
+  display: flex;
+  justify-content: flex-end;
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: 8px;
+}
+
+.themeToggle {
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  background: var(--field);
+  color: var(--text);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.themeIcon {
+  width: 20px;
+  height: 20px;
+  display: block;
+}
+
+.account {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.who {
+  color: var(--muted);
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
+  font-size: 12px;
+}
+
+.authForm {
+  position: absolute;
+  top: 32px;
+  right: 0;
+  z-index: 5;
+  width: min(320px, 80vw);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  background: var(--paper);
+  border: 1px solid var(--text);
+  text-align: left;
+}
+
+.authModes {
+  display: flex;
+  gap: 12px;
+}
+
+.authForm label,
+.tagSet {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.authForm input,
+.tuneField select,
+.pageField input,
+.pageField select {
+  border: 1px solid var(--text);
+  background: var(--field);
+  color: var(--text);
+  font-family: var(--font-plex-sans), "Segoe UI", sans-serif;
+  font-size: 15px;
+  letter-spacing: 0;
+  text-transform: none;
+  padding: 8px;
+}
+
+.formNote {
+  margin: 0;
+  color: var(--rust);
+  font-size: 14px;
 }
 
 .filters {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
+  justify-content: center;
   gap: 8px 18px;
   margin-top: 28px;
   padding: 12px 0;
@@ -68,7 +181,7 @@ h1 {
   border: 0;
   border-bottom: 2px solid transparent;
   background: transparent;
-  color: var(--ink);
+  color: var(--text);
   font-family: var(--font-plex-mono), ui-monospace, monospace;
   font-size: 13px;
   letter-spacing: 0.04em;
@@ -83,8 +196,10 @@ h1 {
 .search {
   display: flex;
   flex-direction: column;
+  align-items: center;
   gap: 8px;
   margin-top: 22px;
+  text-align: center;
   font-family: var(--font-plex-mono), ui-monospace, monospace;
   font-size: 12px;
   letter-spacing: 0.12em;
@@ -93,10 +208,10 @@ h1 {
 
 .search input {
   width: min(100%, 640px);
-  border: 1px solid var(--ink);
+  border: 1px solid var(--text);
   border-radius: 0;
-  background: #fffdf8;
-  color: var(--ink);
+  background: var(--field);
+  color: var(--text);
   font-family: var(--font-plex-sans), "Segoe UI", sans-serif;
   font-size: 16px;
   letter-spacing: 0;
@@ -109,7 +224,8 @@ h1 {
 }
 
 .count {
-  margin: 0 0 0 auto;
+  margin: 10px 0 0;
+  text-align: center;
   color: var(--muted);
   font-family: var(--font-plex-mono), ui-monospace, monospace;
   font-size: 12px;
@@ -123,6 +239,7 @@ h1 {
 }
 
 .tile {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -140,18 +257,72 @@ h1 {
 }
 
 .thumb {
-  height: clamp(340px, 38vh, 560px);
+  position: relative;
+  aspect-ratio: 640 / 420;
   overflow: hidden;
-  border: 1px solid var(--ink);
+  border: 1px solid var(--text);
   border-radius: 22px;
-  background: #fff;
-  container-type: size;
+  background: var(--field);
 }
 
-.thumb > * {
+.stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 640 / 420;
+  overflow: hidden;
+}
+
+.thumb .stage {
+  position: absolute;
+  inset: 0;
+}
+
+.canvas {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform: scale(var(--fit));
+  transform-origin: top left;
+  color: #1c1612;
+  color-scheme: light;
+}
+
+.canvas > * {
   height: 100% !important;
   min-height: 100% !important;
   overflow: hidden;
+}
+
+.nameRow,
+.titleRow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.titleRow {
+  justify-content: flex-start;
+  gap: 12px;
+  margin: 4px 0 14px;
+}
+
+.heart {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--text);
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--text);
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.heart.on {
+  color: var(--rust);
+  border-color: var(--rust);
 }
 
 .caption {
@@ -170,10 +341,18 @@ h1 {
   margin-top: 28px;
 }
 
-.pager p {
+.pager p,
+.pageField {
   margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
   font-family: var(--font-plex-mono), ui-monospace, monospace;
   font-size: 13px;
+}
+
+.pageField input {
+  width: 64px;
 }
 
 .pager .textBtn:disabled {
@@ -190,14 +369,14 @@ h1 {
   place-items: start center;
   overflow: auto;
   padding: 28px 16px;
-  background: rgb(28 22 18 / 48%);
+  background: var(--scrim);
 }
 
 .dialog {
   width: min(760px, 100%);
   margin: auto;
   background: var(--paper);
-  border: 1px solid var(--ink);
+  border: 1px solid var(--text);
   padding: 18px 18px 24px;
 }
 
@@ -209,7 +388,7 @@ h1 {
 }
 
 .dialog h2 {
-  margin: 4px 0 14px;
+  margin: 0;
   font-family: var(--font-newsreader), Georgia, serif;
   font-size: clamp(36px, 6vw, 52px);
   font-weight: 600;
@@ -218,9 +397,8 @@ h1 {
 }
 
 .dialogStage {
-  border: 1px solid var(--ink);
-  background: #fff;
-  min-height: 280px;
+  border: 1px solid var(--text);
+  background: var(--field);
   overflow: auto;
 }
 
@@ -269,7 +447,7 @@ h1 {
   width: 44px;
   height: 28px;
   padding: 0;
-  border: 1px solid var(--ink);
+  border: 1px solid var(--text);
   background: transparent;
 }
 
@@ -291,10 +469,10 @@ h1 {
 .tuneField input,
 .tuneField textarea {
   width: 100%;
-  border: 1px solid var(--ink);
+  border: 1px solid var(--text);
   border-radius: 0;
-  background: #fffdf8;
-  color: var(--ink);
+  background: var(--field);
+  color: var(--text);
   font: inherit;
   font-size: 15px;
   padding: 7px 8px;
@@ -317,11 +495,11 @@ h1 {
 
 .refs li {
   padding: 8px 0;
-  border-top: 1px solid rgb(28 22 18 / 18%);
+  border-top: 1px solid var(--hairline);
 }
 
 .refs a {
-  color: var(--ink);
+  color: var(--text);
   font-weight: 600;
 }
 
@@ -342,10 +520,42 @@ h1 {
   cursor: pointer;
 }
 
+.textBtn:disabled {
+  color: var(--muted);
+  text-decoration: none;
+  cursor: default;
+}
+
+.builder {
+  width: min(860px, 100%);
+}
+
+.tagSet {
+  margin: 14px 0 0;
+  padding: 0;
+  border: 0;
+}
+
+.tagSet label {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+  text-transform: none;
+  letter-spacing: 0;
+  font-family: var(--font-plex-sans), "Segoe UI", sans-serif;
+  font-size: 15px;
+}
+
+.removeDesign {
+  margin-top: 18px;
+}
+
 .prompt {
   margin-top: 12px;
   padding-top: 10px;
-  border-top: 1px solid rgb(28 22 18 / 18%);
+  border-top: 1px solid var(--hairline);
 }
 
 .promptBar {
@@ -381,7 +591,7 @@ h1 {
   grid-template-columns: 72px 1fr;
   gap: 10px;
   padding: 7px 0;
-  border-top: 1px solid rgb(28 22 18 / 18%);
+  border-top: 1px solid var(--hairline);
 }
 
 .traits dt {
@@ -402,7 +612,7 @@ h1 {
 }
 
 .avoid span {
-  color: var(--ink);
+  color: var(--text);
   font-family: var(--font-plex-mono), ui-monospace, monospace;
   font-size: 12px;
   letter-spacing: 0.08em;
@@ -417,10 +627,10 @@ h1 {
 }
 
 .copy {
-  border: 1px solid var(--ink);
+  border: 1px solid var(--text);
   border-radius: 0;
   background: transparent;
-  color: var(--ink);
+  color: var(--text);
   font-family: var(--font-plex-mono), ui-monospace, monospace;
   font-size: 12px;
   letter-spacing: 0.03em;
@@ -430,16 +640,11 @@ h1 {
 
 .copy:hover,
 .copy:focus-visible {
-  background: var(--ink);
+  background: var(--text);
   color: var(--paper);
 }
 
 @media (max-width: 800px) {
-  .count {
-    margin-left: 0;
-    width: 100%;
-  }
-
   h1 {
     font-size: 52px;
   }
@@ -449,7 +654,7 @@ h1 {
     gap: 56px 16px;
   }
 
-  .thumb {
-    height: 240px;
+  .pager {
+    flex-wrap: wrap;
   }
 }

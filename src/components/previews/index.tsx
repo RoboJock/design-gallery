@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useContext, type JSX } from "react";
+import type { StylePreviewConfig } from "../../data/styles";
 import { extraById } from "../../data/extra-styles";
 import { GeneratedView } from "./GeneratedView";
 import { fieldText } from "./copy";
@@ -503,11 +504,19 @@ const previews: Record<string, () => JSX.Element> = {
   "message-lane": MessageLane,
 };
 
-export function StylePreview({ id, lines }: { id: string; lines?: Record<string, string> }) {
-  const extra = extraById[id];
-  if (extra?.preview) {
-    const defaults = Object.fromEntries(extra.preview.lines.map((line) => [line.key, line.text]));
-    return <GeneratedView preview={extra.preview} lines={{ ...defaults, ...lines }} />;
+export function StylePreview({
+  id,
+  lines,
+  preview,
+}: {
+  id: string;
+  lines?: Record<string, string>;
+  preview?: StylePreviewConfig;
+}) {
+  const config = preview ?? extraById[id]?.preview;
+  if (config) {
+    const defaults = Object.fromEntries(config.lines.map((line) => [line.key, line.text]));
+    return <GeneratedView preview={config} lines={{ ...defaults, ...lines }} />;
   }
   const Preview = previews[id];
   if (!Preview) return null;

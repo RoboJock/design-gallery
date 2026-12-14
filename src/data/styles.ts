@@ -39,6 +39,8 @@ export type StylePreviewConfig = {
   ink: string;
   accent: string;
   lines: PreviewLine[];
+  font?: string;
+  radius?: number;
 };
 
 export type StyleEntry = {
@@ -51,6 +53,7 @@ export type StyleEntry = {
   shortPrompt: string;
   fullPrompt: string;
   preview?: StylePreviewConfig;
+  ownerId?: string;
 };
 
 const baseStyles: StyleEntry[] = [

@@ -1,5 +1,6 @@
 import type { CSSProperties } from "react";
 import type { StylePreviewConfig } from "../../data/styles";
+import { fontFamily } from "../../lib/layouts";
 import styles from "./generated.module.css";
 
 function Break({ text }: { text: string }) {
@@ -28,10 +29,13 @@ export function GeneratedView({
   lines: Record<string, string>;
 }) {
   const L = (key: string) => lines[key] ?? "";
+  const family = fontFamily(preview.font);
   const paint = {
     background: preview.page,
     color: preview.ink,
     "--accent": preview.accent,
+    ...(family ? { "--specimen-font": family } : {}),
+    ...(preview.radius ? { borderRadius: `${preview.radius}px` } : {}),
   } as CSSProperties;
 
   switch (preview.layout) {

@@ -448,8 +448,9 @@ for (const [use, items] of Object.entries(catalogs)) {
   if (items.length !== 24) throw new Error(`${use} has ${items.length}`);
   const cycle = layouts[use];
   items.forEach((item, index) => {
+    if (index >= cycle.length) return;
     const [name, ref, url, body] = item;
-    const layout = cycle[index % cycle.length];
+    const layout = cycle[index];
     const [page, ink, accent] = palettes[index % palettes.length];
     const id = `${use}-${slug(name)}`;
     if (seen.has(id)) throw new Error(`Duplicate id ${id}`);

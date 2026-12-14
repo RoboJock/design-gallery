@@ -4,3 +4,5 @@ out
 .firebase
 *.log
 *.tsbuildinfo
+.env.local
+.env*.local

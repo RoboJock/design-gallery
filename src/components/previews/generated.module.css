@@ -1,14 +1,15 @@
 .root {
   height: 100%;
-  min-height: 280px;
+  min-height: 0;
   box-sizing: border-box;
   overflow: hidden;
   font-size: 15px;
   font-family: var(--font-plex-sans), "Segoe UI", sans-serif;
 }
 
-:global(.thumb) .root {
-  font-size: clamp(14px, 3.6cqh, 22px);
+.root[style*="--specimen-font"],
+.root[style*="--specimen-font"] * {
+  font-family: var(--specimen-font) !important;
 }
 
 .poster,
