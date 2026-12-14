@@ -13,7 +13,7 @@ service cloud.firestore {
       return value in [
         'poster', 'split', 'center', 'ticket', 'form', 'stack', 'rows', 'window', 'log',
         'board', 'stats', 'table', 'manual', 'columns', 'list', 'shop', 'receipt', 'quote',
-        'essay', 'letter', 'chat', 'feed', 'covers', 'groups', 'search', 'profile', 'ledger'
+        'essay', 'letter', 'chat', 'feed', 'covers', 'groups', 'search', 'profile', 'ledger', 'wire'
       ];
     }
 

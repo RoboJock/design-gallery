@@ -38,7 +38,8 @@
 .groups,
 .search,
 .profile,
-.ledger {
+.ledger,
+.wire {
   height: 100%;
   min-height: 100%;
   box-sizing: border-box;
@@ -456,4 +457,53 @@
   font-size: 2.2em;
   color: var(--accent);
   letter-spacing: -0.03em;
+}
+
+.wire {
+  position: relative;
+  display: block;
+  height: 100%;
+}
+
+.wireEmpty {
+  margin: auto;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.block {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  border: 1px solid currentColor;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.wireHeader {
+  border-bottom-width: 4px;
+  border-bottom-color: var(--accent);
+}
+
+.wireCards {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 8px;
+  padding: 8px;
+  border: 0;
+}
+
+.wireCards i {
+  display: block;
+  height: 100%;
+  border: 1px solid currentColor;
+}
+
+.wireButton {
+  width: 100%;
+  height: 100%;
 }

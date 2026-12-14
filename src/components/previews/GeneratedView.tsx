@@ -1,5 +1,6 @@
 import type { CSSProperties } from "react";
 import type { StylePreviewConfig } from "../../data/styles";
+import { BOXES, linesToBoxes, type BoxKind } from "../../lib/blocks";
 import { fontFamily } from "../../lib/layouts";
 import styles from "./generated.module.css";
 
@@ -341,6 +342,12 @@ export function GeneratedView({
           </div>
         </div>
       );
+    case "wire":
+      return (
+        <div className={`${styles.root} ${styles.wire}`} style={paint}>
+          <WireBlocks lines={lines} page={preview.page} />
+        </div>
+      );
     case "ledger":
       return (
         <div className={`${styles.root} ${styles.ledger}`} style={paint}>
@@ -366,4 +373,44 @@ export function GeneratedView({
         </div>
       );
   }
+}
+
+const BLOCK_CLASS: Record<BoxKind, string> = {
+  header: styles.wireHeader,
+  hero: styles.wireHero,
+  cards: styles.wireCards,
+  text: styles.wireText,
+  button: styles.wireButton,
+};
+
+function WireBlocks({ lines, page }: { lines: Record<string, string>; page: string }) {
+  const boxes = linesToBoxes(lines);
+  if (!boxes.length) return <p className={styles.wireEmpty}>Add a box</p>;
+  return (
+    <>
+      {boxes.map((box) => (
+        <div
+          key={box.id}
+          className={`${styles.block} ${BLOCK_CLASS[box.kind]}`}
+          style={{
+            left: `${box.x}%`,
+            top: `${box.y}%`,
+            width: `${box.w}%`,
+            height: `${box.h}%`,
+            ...(box.kind === "button" ? { background: "var(--accent)", color: page, borderColor: "var(--accent)" } : {}),
+          }}
+        >
+          {box.kind === "cards" ? (
+            <>
+              <i />
+              <i />
+              <i />
+            </>
+          ) : (
+            <span>{BOXES[box.kind].label}</span>
+          )}
+        </div>
+      ))}
+    </>
+  );
 }

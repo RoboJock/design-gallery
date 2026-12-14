@@ -9,6 +9,7 @@ import { Builder } from "./Builder";
 import { CopyButton } from "./CopyButton";
 import { PreviewStage } from "./PreviewStage";
 import { StylePreview } from "./previews";
+import { ThemeToggle } from "./ThemeToggle";
 
 type Filter = "all" | "favorites" | UseId;
 
@@ -155,10 +156,7 @@ function GalleryView() {
         <button
           type="button"
           className="textBtn"
-          onClick={() => {
-            if (!user) setAuthOpen(true);
-            else setBuilding(true);
-          }}
+          onClick={() => setBuilding(true)}
         >
           New design
         </button>
@@ -264,22 +262,19 @@ function GalleryView() {
           onClose={() => setOpenId(null)}
         />
       ) : null}
-      {building ? <Builder onClose={() => setBuilding(false)} /> : null}
+      {building ? (
+        <Builder
+          theme={theme}
+          onToggleTheme={() => {
+            const next = theme === "dark" ? "light" : "dark";
+            setTheme(next);
+            document.documentElement.dataset.theme = next;
+            localStorage.setItem("gallery-theme", next);
+          }}
+          onClose={() => setBuilding(false)}
+        />
+      ) : null}
     </main>
-  );
-}
-
-function ThemeToggle({ theme, onToggle }: { theme: "light" | "dark"; onToggle: () => void }) {
-  return (
-    <button
-      type="button"
-      className="themeToggle"
-      aria-pressed={theme === "dark"}
-      aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
-      onClick={onToggle}
-    >
-      {theme === "dark" ? <MoonIcon /> : <SunIcon />}
-    </button>
   );
 }
 
@@ -469,7 +464,9 @@ function StyleDialog({
               <input type="color" value={page} aria-label="Page color" onChange={(event) => setPage(event.target.value)} />
             </label>
           </div>
-          {spec.fields.map((field) => (
+          {style.preview?.layout === "wire"
+            ? null
+            : spec.fields.map((field) => (
             <label key={field.key} className="tuneField">
               {field.label}
               {field.text.includes("|") ? <span className="tuneHint">Use | between the pieces</span> : null}
@@ -562,21 +559,3 @@ function PromptFold({ label, text }: { label: string; text: string }) {
   );
 }
 
-function SunIcon() {
-  return (
-    <svg className="themeIcon" viewBox="0 0 24 24" aria-hidden="true">
-      <circle cx="12" cy="12" r="4" fill="currentColor" />
-      <g fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-        <path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.1 5.1l1.6 1.6M17.3 17.3l1.6 1.6M18.9 5.1l-1.6 1.6M6.7 17.3l-1.6 1.6" />
-      </g>
-    </svg>
-  );
-}
-
-function MoonIcon() {
-  return (
-    <svg className="themeIcon" viewBox="0 0 24 24" aria-hidden="true">
-      <path fill="currentColor" d="M14.5 3.2a8.2 8.2 0 1 0 6.3 13.2A7.2 7.2 0 0 1 14.5 3.2z" />
-    </svg>
-  );
-}

@@ -1,4 +1,4 @@
-import type { StyleEntry, UseId } from "../data/styles";
+import type { PreviewLine, StyleEntry, UseId } from "../data/styles";
 import { isUseId } from "./formats";
 import { isFontId, isLayoutId, LAYOUTS, type FontId, type LayoutId } from "./layouts";
 import { sampleLines } from "./sampleLines";
@@ -14,6 +14,7 @@ export type PublishedDraft = {
   radius: number;
   shortPrompt: string;
   fullPrompt: string;
+  lines?: PreviewLine[];
 };
 
 const HEX = /^#[0-9a-fA-F]{6}$/;
@@ -85,7 +86,7 @@ export function draftRecord(draft: PublishedDraft, ownerId: string) {
     accent: draft.accent,
     font: draft.font,
     radius: Math.round(draft.radius),
-    lines: sampleLines(draft.layout, draft.name, body),
+    lines: draft.lines?.length ? draft.lines : sampleLines(draft.layout, draft.name, body),
     shortPrompt: draft.shortPrompt.trim(),
     fullPrompt: draft.fullPrompt.trim(),
     ownerId,

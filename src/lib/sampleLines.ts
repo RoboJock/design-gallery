@@ -73,5 +73,7 @@ export function sampleLines(layout: LayoutId, name: string, body: string, ref = 
       return [field("name", "Name", safeName), field("handle", "Handle", `@${slug(safeName)}`), field("line", "Line", body, 2)];
     case "ledger":
       return [field("form", "Form", kicker), field("no", "Number", "NO. 19"), field("l1", "Label 1", "1. Name"), field("v1", "Value 1", safeName), field("l2", "Label 2", "2. Note"), field("v2", "Value 2", body.split(" ").slice(0, 3).join(" "))];
+    case "wire":
+      return [field("b1", "Header", "header|4|4|92|12"), field("b2", "Hero", "hero|4|20|92|40"), field("b3", "Cards", "cards|4|66|92|28")];
   }
 }

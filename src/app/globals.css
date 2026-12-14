@@ -526,8 +526,205 @@ h1 {
   cursor: default;
 }
 
-.builder {
-  width: min(860px, 100%);
+.make {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  overflow: auto;
+  background: var(--paper);
+  color: var(--text);
+  padding: 28px 32px 64px;
+}
+
+.makeHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px;
+  max-width: 1440px;
+  margin: 0 auto 18px;
+}
+
+.makeActions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.makeHead h2 {
+  margin: 8px 0 0;
+  font-family: var(--font-newsreader), Georgia, serif;
+  font-size: clamp(40px, 6vw, 64px);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 0.95;
+}
+
+.makeGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.75fr) minmax(260px, 0.62fr);
+  gap: 28px;
+  max-width: 1440px;
+  margin: 0 auto;
+  align-items: start;
+}
+
+.sheetStage {
+  display: grid;
+  grid-template-columns: 108px minmax(0, 1fr);
+  gap: 14px;
+  align-items: stretch;
+}
+
+.addRail {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+}
+
+.addRail .copy {
+  width: 100%;
+}
+
+.sheetFoot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-left: 122px;
+  text-align: center;
+}
+
+.alignRow {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.sheetFrame {
+  height: calc(100vh - 150px);
+  min-height: 640px;
+  border: 1px solid var(--text);
+  border-radius: 22px;
+  overflow: hidden;
+  background: var(--field);
+}
+
+.sheet {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+
+.piece {
+  position: absolute;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid currentColor;
+  cursor: move;
+  touch-action: none;
+  user-select: none;
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.piece.on {
+  z-index: 2;
+}
+
+.pieceRule {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 4px;
+  background: var(--accent);
+}
+
+.pieceCards {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 8px;
+  width: 100%;
+  height: 100%;
+  padding: 8px;
+  box-sizing: border-box;
+}
+
+.pieceCards i {
+  display: block;
+  border: 1px solid currentColor;
+}
+
+.grip {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  width: 16px;
+  height: 16px;
+  background: var(--accent);
+  cursor: nwse-resize;
+}
+
+.addRow,
+.tagRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.sheetList {
+  width: min(420px, 100%);
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+  text-align: left;
+}
+
+.sheetList li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.sheetList li span {
+  margin-right: auto;
+  font-family: var(--font-newsreader), Georgia, serif;
+  font-size: 22px;
+}
+
+.promptHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.promptHead .sectionLabel {
+  margin-bottom: 0;
+}
+
+.promptEdit {
+  width: 100%;
+  margin-top: 8px;
+  border: 1px solid var(--text);
+  border-radius: 0;
+  background: var(--field);
+  color: var(--text);
+  font-family: var(--font-plex-sans), "Segoe UI", sans-serif;
+  font-size: 15px;
+  line-height: 1.45;
+  padding: 10px 12px;
 }
 
 .tagSet {
@@ -644,6 +841,16 @@ h1 {
   color: var(--paper);
 }
 
+.copy:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.copy:disabled:hover {
+  background: transparent;
+  color: var(--text);
+}
+
 @media (max-width: 800px) {
   h1 {
     font-size: 52px;
@@ -656,5 +863,36 @@ h1 {
 
   .pager {
     flex-wrap: wrap;
+  }
+
+  .make {
+    padding: 20px 16px 48px;
+  }
+
+  .makeGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .sheetFrame {
+    height: 70vh;
+    min-height: 420px;
+  }
+
+  .sheetStage {
+    grid-template-columns: 1fr;
+  }
+
+  .addRail {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+  }
+
+  .addRail .copy {
+    width: auto;
+  }
+
+  .sheetFoot {
+    margin-left: 0;
   }
 }

@@ -26,6 +26,7 @@ export const LAYOUT_IDS = [
   "search",
   "profile",
   "ledger",
+  "wire",
 ] as const;
 
 export type LayoutId = (typeof LAYOUT_IDS)[number];
@@ -66,6 +67,7 @@ export const LAYOUTS: Record<LayoutId, LayoutMeta> = {
   search: { label: "Search", layout: "A word, one field, two buttons.", type: "The word carries the only color.", density: "As low as a homepage.", avoid: "Results and a sidebar on this screen." },
   profile: { label: "Profile", layout: "A name, a handle, and one line.", type: "The name is the largest type.", density: "Sparse.", avoid: "A photo grid before the name." },
   ledger: { label: "Ledger", layout: "Numbered rows on rules.", type: "Serif labels, monospace answers.", density: "Medium.", avoid: "Floating labels and icon buttons." },
+  wire: { label: "Boxes", layout: "Rough boxes stacked in the order they were placed.", type: "Plain labels on the boxes.", density: "Whatever the boxes add up to.", avoid: "Extra sections that were not placed." },
 };
 
 export function isLayoutId(value: string): value is LayoutId {
