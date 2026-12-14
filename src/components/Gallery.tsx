@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { styles as repoStyles, type StyleEntry } from "../data/styles";
 import { matchesQuery } from "../lib/search";
 import { linesFor, specFor } from "../lib/spec";
+import { wildShots } from "../lib/wildShots";
 import { AuthProvider, useAuth } from "./AuthProvider";
 import { Builder } from "./Builder";
 import { CopyButton } from "./CopyButton";
@@ -281,21 +282,7 @@ function StyleArticle({
             {saved ? "♥" : "♡"}
           </button>
         </div>
-        <div className="styleFrame">
-          <div
-            className="tuneFrame"
-            style={{
-              zoom: scale,
-              ["--page" as string]: page,
-              ["--ink" as string]: ink,
-            }}
-          >
-            <PreviewStage>
-              <StylePreview id={style.id} lines={lines} preview={style.ownerId ? style.preview : undefined} />
-            </PreviewStage>
-          </div>
-        </div>
-
+        <div className="styleStage">
         <div className="tune">
           <div className="tuneHead">
             <h3 className="sectionLabel">Customize</h3>
@@ -346,6 +333,39 @@ function StyleArticle({
             </label>
           ))}
         </div>
+        <div className="styleFrame">
+          <div
+            className="tuneFrame"
+            style={{
+              zoom: scale,
+              ["--page" as string]: page,
+              ["--ink" as string]: ink,
+            }}
+          >
+            <PreviewStage>
+              <StylePreview id={style.id} lines={lines} preview={style.ownerId ? style.preview : undefined} />
+            </PreviewStage>
+          </div>
+        </div>
+        <div className="styleNotes">
+          <h3 className="sectionLabel">How it looks</h3>
+          <dl className="traits">
+            {style.traits.map((trait) => (
+              <div key={trait.aspect}>
+                <dt>{trait.aspect}</dt>
+                <dd>{trait.text}</dd>
+              </div>
+            ))}
+          </dl>
+          <p className="avoid">
+            <span>Avoid. </span>
+            {style.avoid}
+          </p>
+          <h3 className="sectionLabel">Prompts</h3>
+          <PromptFold label="Short prompt" text={style.shortPrompt} />
+          <PromptFold label="Full brief" text={style.fullPrompt} />
+        </div>
+        </div>
 
         {style.references.length ? (
           <>
@@ -353,33 +373,22 @@ function StyleArticle({
             <ul className="refs">
               {style.references.map((reference) => (
                 <li key={reference.name}>
-                  <a href={reference.url} target="_blank" rel="noreferrer">
-                    {reference.name}
-                  </a>
-                  <span>{reference.note}</span>
+                  {wildShots[reference.url] ? (
+                    <a className="refShot" href={reference.url} target="_blank" rel="noreferrer" aria-label={reference.name}>
+                      <img src={wildShots[reference.url]} alt="" />
+                    </a>
+                  ) : null}
+                  <div>
+                    <a href={reference.url} target="_blank" rel="noreferrer">
+                      {reference.name}
+                    </a>
+                    <span>{reference.note}</span>
+                  </div>
                 </li>
               ))}
             </ul>
           </>
         ) : null}
-
-        <h3 className="sectionLabel">How it looks</h3>
-        <dl className="traits">
-          {style.traits.map((trait) => (
-            <div key={trait.aspect}>
-              <dt>{trait.aspect}</dt>
-              <dd>{trait.text}</dd>
-            </div>
-          ))}
-        </dl>
-        <p className="avoid">
-          <span>Avoid. </span>
-          {style.avoid}
-        </p>
-
-        <h3 className="sectionLabel">Prompts</h3>
-        <PromptFold label="Short prompt" text={style.shortPrompt} />
-        <PromptFold label="Full brief" text={style.fullPrompt} />
 
         {user && style.ownerId === user.uid ? (
           <button

@@ -353,8 +353,19 @@ h1 {
 }
 
 .styleSheet {
-  width: min(1100px, 100%);
+  width: 100%;
   margin: 8px auto 0;
+}
+
+.styleStage {
+  display: grid;
+  grid-template-columns: minmax(260px, 340px) minmax(0, 1fr) minmax(260px, 360px);
+  gap: 28px;
+  align-items: start;
+}
+
+.styleNotes > .sectionLabel:first-child {
+  margin-top: 0;
 }
 
 .styleBack {
@@ -447,7 +458,7 @@ h1 {
 }
 
 .tune {
-  margin-top: 8px;
+  margin-top: 0;
 }
 
 .tuneHead {
@@ -457,7 +468,7 @@ h1 {
 }
 
 .tuneHead .sectionLabel {
-  margin-top: 18px;
+  margin-top: 0;
 }
 
 .tuneRow {
@@ -534,8 +545,30 @@ h1 {
 }
 
 .refs li {
-  padding: 8px 0;
+  display: grid;
+  grid-template-columns: 168px minmax(0, 1fr);
+  gap: 14px;
+  align-items: center;
+  padding: 12px 0;
   border-top: 1px solid var(--hairline);
+}
+
+.refs li:not(:has(.refShot)) {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.refShot {
+  display: block;
+}
+
+.refShot img {
+  display: block;
+  width: 168px;
+  height: 105px;
+  object-fit: cover;
+  object-position: top;
+  border: 1px solid var(--text);
+  background: var(--field);
 }
 
 .refs a {
@@ -945,6 +978,18 @@ h1 {
   .grid {
     grid-template-columns: 1fr 1fr;
     gap: 56px 16px;
+  }
+
+  .styleStage {
+    grid-template-columns: 1fr;
+  }
+
+  .styleNotes {
+    order: 1;
+  }
+
+  .styleFrame {
+    order: -1;
   }
 
   .pager {
