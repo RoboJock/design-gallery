@@ -164,7 +164,7 @@ function GalleryView({ styleId }: { styleId?: string }) {
         ))}
       </div>
 
-      {building ? <Builder theme={theme} onToggleTheme={toggleTheme} onClose={() => setBuilding(false)} /> : null}
+      {building ? <Builder onClose={() => setBuilding(false)} /> : null}
     </main>
   );
 }
@@ -368,7 +368,7 @@ function StyleArticle({
         </div>
 
         {style.references.length ? (
-          <>
+          <div className="wild">
             <h3 className="sectionLabel">In the wild</h3>
             <ul className="refs">
               {style.references.map((reference) => (
@@ -387,7 +387,7 @@ function StyleArticle({
                 </li>
               ))}
             </ul>
-          </>
+          </div>
         ) : null}
 
         {user && style.ownerId === user.uid ? (

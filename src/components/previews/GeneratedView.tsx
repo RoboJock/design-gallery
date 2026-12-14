@@ -2,6 +2,7 @@ import type { CSSProperties } from "react";
 import type { StylePreviewConfig } from "../../data/styles";
 import { boxTitle, linesToBoxes, type BoxKind } from "../../lib/blocks";
 import { fontFamily } from "../../lib/layouts";
+import { AlbumArt, HarborPhoto, LampStill, ListingThumb, OutdoorClip, PhoneStill, StreetPhoto } from "./scenes";
 import styles from "./generated.module.css";
 
 function Break({ text }: { text: string }) {
@@ -51,10 +52,26 @@ export function GeneratedView({
           <p>{L("body")}</p>
         </div>
       );
-    case "split":
+    case "split": {
+      const title = L("title").toLowerCase();
+      const media = title.includes("phone") ? (
+        <div className={styles.productWell}>
+          <PhoneStill />
+        </div>
+      ) : title.includes("size") ? (
+        <div className={styles.productWell}>
+          <LampStill />
+        </div>
+      ) : title.includes("sunday") ? (
+        <div className={styles.splitPhoto}>
+          <HarborPhoto />
+        </div>
+      ) : (
+        <OutdoorClip fill />
+      );
       return (
         <div className={`${styles.root} ${styles.split}`} style={paint}>
-          <div className={styles.splitColor} />
+          <div className={styles.splitColor}>{media}</div>
           <div className={styles.splitType}>
             <h3>
               <Break text={L("title")} />
@@ -63,6 +80,7 @@ export function GeneratedView({
           </div>
         </div>
       );
+    }
     case "center":
     case "profile":
       return (
@@ -218,6 +236,7 @@ export function GeneratedView({
       return (
         <div className={`${styles.root} ${styles.columns}`} style={paint}>
           <h3>{L("title")}</h3>
+          <StreetPhoto />
           <div className={styles.cols}>
             <p>{L("col1")}</p>
             <p>{L("col2")}</p>
@@ -229,9 +248,10 @@ export function GeneratedView({
       return (
         <div className={`${styles.root} ${styles.list}`} style={paint}>
           <h3>{L("title")}</h3>
-          {["a", "b", "c", "d"].map((key) => (
+          {["a", "b", "c", "d"].map((key, index) => (
             <a key={key} href={`#${key}`}>
-              {L(key)}
+              <ListingThumb index={index} />
+              <span>{L(key)}</span>
             </a>
           ))}
         </div>
@@ -242,6 +262,7 @@ export function GeneratedView({
           <h3>{L("name")}</h3>
           <p className={styles.price}>{L("price")}</p>
           <p>{L("fact")}</p>
+          <LampStill />
           <button type="button">{L("button")}</button>
         </div>
       );
@@ -272,6 +293,7 @@ export function GeneratedView({
         <div className={`${styles.root} ${styles.essay}`} style={paint}>
           <p className={styles.kicker}>{L("kicker")}</p>
           <h3>{L("title")}</h3>
+          <HarborPhoto />
           <p>{L("deck")}</p>
         </div>
       );
@@ -295,6 +317,7 @@ export function GeneratedView({
       return (
         <div className={`${styles.root} ${styles.feed}`} style={paint}>
           <h3>{L("name")}</h3>
+          <OutdoorClip />
           <p>{L("body")}</p>
           <p className={styles.meta}>{L("meta")}</p>
         </div>
@@ -307,7 +330,7 @@ export function GeneratedView({
           <div className={styles.coverRow}>
             {["a", "b", "c", "d"].map((key, index) => (
               <div key={key}>
-                <i className={styles.swatch} style={{ opacity: 1 - index * 0.18 }} />
+                <AlbumArt index={index} />
                 <span>{L(key)}</span>
               </div>
             ))}

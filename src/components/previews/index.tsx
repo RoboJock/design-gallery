@@ -5,6 +5,7 @@ import type { StylePreviewConfig } from "../../data/styles";
 import { extraById } from "../../data/extra-styles";
 import { GeneratedView } from "./GeneratedView";
 import { fieldText } from "./copy";
+import { AlbumArt, HarborPhoto, HingeFigure, LampStill, ListingThumb, OutdoorClip, PhoneStill, StreetPhoto } from "./scenes";
 import styles from "./previews.module.css";
 
 const LinesContext = createContext<Record<string, string> | null>(null);
@@ -69,6 +70,7 @@ function SundayEditorial() {
       <p className={styles.kicker}>{kicker}</p>
       <h3>{title}</h3>
       <p className={styles.deck}>{deck}</p>
+      <HarborPhoto />
       <p className={styles.by}>{by}</p>
       <blockquote>{quote}</blockquote>
     </div>
@@ -206,6 +208,7 @@ function ColumnNewsprint() {
   return (
     <div className={styles.news}>
       <h3>{title}</h3>
+      <StreetPhoto />
       <div className={styles.cols}>
         <p>{col1}</p>
         <p>{col2}</p>
@@ -220,7 +223,9 @@ function SplitCampaign() {
   const button = usePiece("split-campaign", "button");
   return (
     <div className={styles.split}>
-      <div className={styles.splitColor} />
+      <div className={styles.splitColor}>
+        <OutdoorClip fill />
+      </div>
       <div className={styles.splitType}>
         <h3>
           <Lines text={title} />
@@ -280,6 +285,7 @@ function FieldManual() {
         <p>
           See <a href="#field-manual">{link}</a> before you tighten it.
         </p>
+        <HingeFigure />
       </article>
     </div>
   );
@@ -305,6 +311,7 @@ function ProductAir() {
     <div className={styles.air}>
       <h3>{title}</h3>
       <p>{line}</p>
+      <PhoneStill />
     </div>
   );
 }
@@ -319,6 +326,7 @@ function BigBox() {
       <h3>{name}</h3>
       <p className={styles.price}>{price}</p>
       <p className={styles.fact}>{fact}</p>
+      <LampStill />
       <button type="button">{button}</button>
     </div>
   );
@@ -338,9 +346,9 @@ function NightGrid() {
       <h3>{hello}</h3>
       <p className={styles.green}>{section}</p>
       <div className={styles.covers}>
-        {covers.map(([color, label]) => (
-          <div key={color}>
-            <i style={{ background: color }} />
+        {covers.map(([, label], index) => (
+          <div key={label}>
+            <AlbumArt index={index} />
             <span>{label}</span>
           </div>
         ))}
@@ -436,9 +444,12 @@ function PlainListings() {
   return (
     <div className={styles.listings}>
       <h3>{title}</h3>
-      {items.map(([name, place]) => (
+      {items.map(([name, place], index) => (
         <a key={name} href="#plain-listings">
-          {name} <em>{place}</em>
+          <ListingThumb index={index} />
+          <span>
+            {name} <em>{place}</em>
+          </span>
         </a>
       ))}
     </div>

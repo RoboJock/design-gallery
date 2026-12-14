@@ -5,7 +5,6 @@ import { USES, type UseId } from "../data/styles";
 import { BOX_KINDS, BOXES, boxTitle, boxesInReadingOrder, boxesToLines, writeBlockPrompt, type BoxKind, type WireBox } from "../lib/blocks";
 import { useAuth } from "./AuthProvider";
 import { CopyButton } from "./CopyButton";
-import { ThemeToggle } from "./ThemeToggle";
 
 const START: WireBox[] = [
   { id: "1", kind: "header", name: "Header", x: 4, y: 4, w: 92, h: 12 },
@@ -73,15 +72,7 @@ function freshStart() {
   return START.map((box) => ({ ...box }));
 }
 
-export function Builder({
-  onClose,
-  theme,
-  onToggleTheme,
-}: {
-  onClose: () => void;
-  theme: "light" | "dark";
-  onToggleTheme: () => void;
-}) {
+export function Builder({ onClose }: { onClose: () => void }) {
   const { publish } = useAuth();
   const nextId = useRef(4);
   const sheetRef = useRef<HTMLDivElement>(null);
@@ -384,7 +375,6 @@ export function Builder({
             <h2>New design</h2>
           </div>
           <div className="makeActions">
-            <ThemeToggle theme={theme} onToggle={onToggleTheme} />
             <button type="button" className="textBtn" onClick={undo} disabled={!canUndo}>
               Undo
             </button>

@@ -1,0 +1,16 @@
+---
+description: Check the live Firebase site once after a deploy, and do not run a local preview server
+alwaysApply: true
+---
+
+# Live check
+
+This app is hosted at https://design-gallery-04fb.web.app. Do not start a local dev server to preview it.
+
+After a change that should go live:
+
+1. Build and deploy hosting once.
+2. Open the live site once and check the changed page.
+3. Include that link when you tell Jaden what changed.
+
+Skip extra local pages, repeat screenshots, and a second preview pass.

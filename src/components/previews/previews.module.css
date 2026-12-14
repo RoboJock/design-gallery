@@ -74,8 +74,8 @@
 }
 
 .edit h3 {
-  margin: 8px 0;
-  font-size: 34px;
+  margin: 6px 0;
+  font-size: 28px;
   font-weight: 600;
   line-height: 1.02;
   letter-spacing: -0.02em;
@@ -376,6 +376,10 @@
   padding: 14px 14px 16px;
 }
 
+.news svg {
+  margin: 0 0 8px;
+}
+
 .news h3 {
   margin: 0 0 8px;
   padding-bottom: 6px;
@@ -408,6 +412,8 @@
 
 .splitColor {
   background: #e23d28;
+  overflow: hidden;
+  min-height: 0;
 }
 
 .splitType {
@@ -565,7 +571,7 @@
 
 .air h3 {
   margin: 0;
-  font-size: 64px;
+  font-size: 42px;
   font-weight: 500;
   letter-spacing: -0.03em;
 }
@@ -804,9 +810,17 @@
 }
 
 .listings a {
-  display: block;
+  display: flex;
+  align-items: center;
+  gap: 8px;
   color: #00e;
   margin: 0 0 7px;
+}
+
+.listings a svg {
+  width: 56px;
+  height: 42px;
+  flex: none;
 }
 
 .listings em {
