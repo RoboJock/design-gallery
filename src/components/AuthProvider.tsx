@@ -35,6 +35,7 @@ type AuthValue = {
   favorites: Set<string>;
   toggleFavorite: (styleId: string) => Promise<void>;
   published: StyleEntry[];
+  publishedReady: boolean;
   publish: (draft: PublishedDraft) => Promise<void>;
   removeDesign: (styleId: string) => Promise<void>;
 };
@@ -62,6 +63,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [authOpen, setAuthOpen] = useState(false);
   const [favorites, setFavorites] = useState<Set<string>>(new Set());
   const [published, setPublished] = useState<StyleEntry[]>([]);
+  const [publishedReady, setPublishedReady] = useState(!configured);
 
   useEffect(() => {
     if (!configured) return;
@@ -73,13 +75,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (!configured) return;
-    return onSnapshot(collection(firebaseDb(), "designs"), (snap) => {
-      const styles = snap.docs
-        .map((item) => publishedToStyle(item.id, item.data() as Record<string, unknown>))
-        .filter((style): style is StyleEntry => style !== null)
-        .sort((a, b) => a.name.localeCompare(b.name));
-      setPublished(styles);
-    });
+    return onSnapshot(
+      collection(firebaseDb(), "designs"),
+      (snap) => {
+        const styles = snap.docs
+          .map((item) => publishedToStyle(item.id, item.data() as Record<string, unknown>))
+          .filter((style): style is StyleEntry => style !== null)
+          .sort((a, b) => a.name.localeCompare(b.name));
+        setPublished(styles);
+        setPublishedReady(true);
+      },
+      () => setPublishedReady(true),
+    );
   }, [configured]);
 
   useEffect(() => {
@@ -126,6 +133,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         else await setDoc(ref, { createdAt: serverTimestamp() });
       },
       published,
+      publishedReady,
       async publish(draft) {
         if (!user) throw new Error("Sign in to publish a design.");
         const record = draftRecord(draft, user.uid);
@@ -136,7 +144,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         await deleteDoc(doc(firebaseDb(), "designs", styleId));
       },
     }),
-    [authOpen, configured, favorites, published, ready, user],
+    [authOpen, configured, favorites, published, publishedReady, ready, user],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { styles as repoStyles, USES, type StyleEntry, type UseId } from "../data/styles";
+import { styles as repoStyles, type StyleEntry } from "../data/styles";
 import { matchesQuery } from "../lib/search";
 import { linesFor, specFor } from "../lib/spec";
 import { AuthProvider, useAuth } from "./AuthProvider";
@@ -11,65 +11,35 @@ import { PreviewStage } from "./PreviewStage";
 import { StylePreview } from "./previews";
 import { ThemeToggle } from "./ThemeToggle";
 
-type Filter = "all" | "favorites" | UseId;
-
-export function Gallery() {
+export function Gallery({ styleId }: { styleId?: string }) {
   return (
     <AuthProvider>
-      <GalleryView />
+      <GalleryView styleId={styleId} />
     </AuthProvider>
   );
 }
 
-function GalleryView() {
-  const { published, favorites, user, setAuthOpen, toggleFavorite } = useAuth();
+function GalleryView({ styleId }: { styleId?: string }) {
+  const { published, publishedReady, favorites, user, setAuthOpen, toggleFavorite } = useAuth();
   const styles = [...repoStyles, ...published];
-  const [filter, setFilter] = useState<Filter>("all");
+  const [favoritesOnly, setFavoritesOnly] = useState(false);
   const [query, setQuery] = useState("");
-  const [page, setPage] = useState(0);
-  const [rows, setRows] = useState(2);
-  const [pageDraft, setPageDraft] = useState("1");
-  const [openId, setOpenId] = useState<string | null>(null);
+  const [pathId, setPathId] = useState<string | null>(null);
   const [building, setBuilding] = useState(false);
   const [theme, setTheme] = useState<"light" | "dark">("light");
+  const activeId = styleId ?? pathId;
 
   useEffect(() => {
-    const saved = Number(localStorage.getItem("gallery-rows"));
-    if (saved >= 2 && saved <= 10) setRows(saved);
     setTheme(document.documentElement.dataset.theme === "dark" ? "dark" : "light");
+    const match = window.location.pathname.match(/^\/style\/([^/]+)\/?$/);
+    setPathId(match ? decodeURIComponent(match[1]) : null);
   }, []);
 
   const visible = styles.filter((style) => {
-    if (filter === "favorites" && !favorites.has(style.id)) return false;
-    if (filter !== "all" && filter !== "favorites" && !style.uses.includes(filter)) return false;
+    if (favoritesOnly && !favorites.has(style.id)) return false;
     return matchesQuery(style, query);
   });
-  const pageSize = rows * 4;
-  const pageCount = Math.max(1, Math.ceil(visible.length / pageSize));
-  const safePage = Math.min(page, pageCount - 1);
-  const pageItems = visible.slice(safePage * pageSize, safePage * pageSize + pageSize);
-  const open = styles.find((style) => style.id === openId) ?? null;
-
-  useEffect(() => {
-    setPageDraft(String(safePage + 1));
-  }, [safePage]);
-
-  function chooseFilter(next: Filter) {
-    setFilter(next);
-    setPage(0);
-  }
-
-  function chooseRows(next: number) {
-    setRows(next);
-    setPage(0);
-    localStorage.setItem("gallery-rows", String(next));
-  }
-
-  function commitPage() {
-    const next = Number(pageDraft);
-    if (!Number.isFinite(next)) return;
-    setPage(Math.min(pageCount, Math.max(1, Math.floor(next))) - 1);
-  }
+  const open = styles.find((style) => style.id === activeId) ?? null;
 
   async function onHeart(styleId: string) {
     if (!user) {
@@ -82,21 +52,41 @@ function GalleryView() {
   function surprise() {
     if (!visible.length) return;
     const pick = visible[Math.floor(Math.random() * visible.length)];
-    setOpenId(pick.id);
+    window.location.assign(`/style/${pick.id}`);
+  }
+
+  function toggleTheme() {
+    const next = theme === "dark" ? "light" : "dark";
+    setTheme(next);
+    document.documentElement.dataset.theme = next;
+    localStorage.setItem("gallery-theme", next);
+  }
+
+  if (activeId) {
+    return (
+      <main className="page">
+        <div className="topbar">
+          <ThemeToggle theme={theme} onToggle={toggleTheme} />
+          <AccountControls />
+        </div>
+        {open ? (
+          <StyleArticle style={open} saved={favorites.has(open.id)} onHeart={() => void onHeart(open.id)} />
+        ) : publishedReady ? (
+          <>
+            <a className="textBtn styleBack" href="/">
+              Design gallery
+            </a>
+            <p className="empty">Nothing matches that.</p>
+          </>
+        ) : null}
+      </main>
+    );
   }
 
   return (
     <main className="page">
       <div className="topbar">
-        <ThemeToggle
-          theme={theme}
-          onToggle={() => {
-            const next = theme === "dark" ? "light" : "dark";
-            setTheme(next);
-            document.documentElement.dataset.theme = next;
-            localStorage.setItem("gallery-theme", next);
-          }}
-        />
+        <ThemeToggle theme={theme} onToggle={toggleTheme} />
         <AccountControls />
       </div>
 
@@ -113,51 +103,25 @@ function GalleryView() {
         Search
         <input
           value={query}
-          onChange={(event) => {
-            setQuery(event.target.value);
-            setPage(0);
-          }}
+          onChange={(event) => setQuery(event.target.value)}
           placeholder="Search names, categories, prompts, or words in an example"
           type="search"
         />
       </label>
 
-      <div className="filters" role="toolbar" aria-label="Filter by use">
+      <div className="filters" role="toolbar" aria-label="Gallery actions">
         <button
           type="button"
-          className={filter === "all" ? "filter on" : "filter"}
-          aria-pressed={filter === "all"}
-          onClick={() => chooseFilter("all")}
-        >
-          All
-        </button>
-        <button
-          type="button"
-          className={filter === "favorites" ? "filter on" : "filter"}
-          aria-pressed={filter === "favorites"}
-          onClick={() => chooseFilter("favorites")}
+          className={favoritesOnly ? "filter on" : "filter"}
+          aria-pressed={favoritesOnly}
+          onClick={() => setFavoritesOnly((value) => !value)}
         >
           Favorites
         </button>
-        {USES.map((use) => (
-          <button
-            key={use.id}
-            type="button"
-            className={filter === use.id ? "filter on" : "filter"}
-            aria-pressed={filter === use.id}
-            onClick={() => chooseFilter(use.id)}
-          >
-            {use.label}
-          </button>
-        ))}
         <button type="button" className="textBtn" onClick={surprise} disabled={!visible.length}>
           Random
         </button>
-        <button
-          type="button"
-          className="textBtn"
-          onClick={() => setBuilding(true)}
-        >
+        <button type="button" className="textBtn" onClick={() => setBuilding(true)}>
           New design
         </button>
       </div>
@@ -165,115 +129,41 @@ function GalleryView() {
         {visible.length} {visible.length === 1 ? "style" : "styles"}
       </p>
 
-      {filter === "favorites" && !user ? <p className="empty">Sign in to see saved designs.</p> : null}
-      {visible.length === 0 && !(filter === "favorites" && !user) ? <p className="empty">Nothing matches that.</p> : null}
+      {favoritesOnly && !user ? <p className="empty">Sign in to see saved designs.</p> : null}
+      {visible.length === 0 && !(favoritesOnly && !user) ? <p className="empty">Nothing matches that.</p> : null}
 
       <div className="grid">
-        {pageItems.map((style) => (
-          <div
-            key={style.id}
-            className="tile"
-            role="button"
-            tabIndex={0}
-            onClick={() => setOpenId(style.id)}
-            onKeyDown={(event) => {
-              if (event.key === "Enter" || event.key === " ") {
-                event.preventDefault();
-                setOpenId(style.id);
-              }
-            }}
-          >
+        {visible.map((style) => (
+          <a key={style.id} className="tile" href={`/style/${style.id}`}>
             <div className="thumb" inert>
               <PreviewStage>
                 <StylePreview id={style.id} preview={style.preview && style.ownerId ? style.preview : undefined} />
               </PreviewStage>
             </div>
             <div className="nameRow">
-              <p className="caption">{style.name}</p>
-              <button
-                type="button"
-                className={favorites.has(style.id) ? "heart on" : "heart"}
-                aria-pressed={favorites.has(style.id)}
-                aria-label={favorites.has(style.id) ? `Remove ${style.name} from favorites` : `Save ${style.name}`}
-                onClick={(event) => {
-                  event.stopPropagation();
-                  void onHeart(style.id);
-                }}
-              >
-                {favorites.has(style.id) ? "♥" : "♡"}
-              </button>
+              <span className="namePair">
+                <p className="caption">{style.name}</p>
+                <button
+                  type="button"
+                  className={favorites.has(style.id) ? "heart on" : "heart"}
+                  aria-pressed={favorites.has(style.id)}
+                  aria-label={favorites.has(style.id) ? `Remove ${style.name} from favorites` : `Save ${style.name}`}
+                  onClick={(event) => {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    void onHeart(style.id);
+                  }}
+                >
+                  {favorites.has(style.id) ? "♥" : "♡"}
+                </button>
+              </span>
+              <span className="seeStyle">See the style</span>
             </div>
-          </div>
+          </a>
         ))}
       </div>
 
-      <nav className="pager" aria-label="Gallery pages">
-        <button type="button" className="textBtn" disabled={safePage === 0} onClick={() => setPage(safePage - 1)}>
-          Previous
-        </button>
-        <label className="pageField">
-          Page
-          <input
-            type="number"
-            min={1}
-            max={pageCount}
-            value={pageDraft}
-            aria-label="Page number"
-            onChange={(event) => setPageDraft(event.target.value)}
-            onBlur={commitPage}
-            onKeyDown={(event) => {
-              if (event.key === "Enter") {
-                event.preventDefault();
-                commitPage();
-              }
-            }}
-          />
-          of {pageCount}
-        </label>
-        <label className="pageField">
-          Rows
-          <select
-            value={rows}
-            aria-label="Rows per page"
-            onChange={(event) => chooseRows(Number(event.target.value))}
-          >
-            {Array.from({ length: 9 }, (_, index) => index + 2).map((count) => (
-              <option key={count} value={count}>
-                {count}
-              </option>
-            ))}
-          </select>
-        </label>
-        <button
-          type="button"
-          className="textBtn"
-          disabled={safePage >= pageCount - 1}
-          onClick={() => setPage(safePage + 1)}
-        >
-          Next
-        </button>
-      </nav>
-
-      {open ? (
-        <StyleDialog
-          style={open}
-          saved={favorites.has(open.id)}
-          onHeart={() => void onHeart(open.id)}
-          onClose={() => setOpenId(null)}
-        />
-      ) : null}
-      {building ? (
-        <Builder
-          theme={theme}
-          onToggleTheme={() => {
-            const next = theme === "dark" ? "light" : "dark";
-            setTheme(next);
-            document.documentElement.dataset.theme = next;
-            localStorage.setItem("gallery-theme", next);
-          }}
-          onClose={() => setBuilding(false)}
-        />
-      ) : null}
+      {building ? <Builder theme={theme} onToggleTheme={toggleTheme} onClose={() => setBuilding(false)} /> : null}
     </main>
   );
 }
@@ -350,16 +240,14 @@ function AccountControls() {
   );
 }
 
-function StyleDialog({
+function StyleArticle({
   style,
   saved,
   onHeart,
-  onClose,
 }: {
   style: StyleEntry;
   saved: boolean;
   onHeart: () => void;
-  onClose: () => void;
 }) {
   const { user, removeDesign } = useAuth();
   const spec = specFor(style);
@@ -369,19 +257,6 @@ function StyleDialog({
   const [lines, setLines] = useState(() => linesFor(style));
   const [message, setMessage] = useState("");
 
-  useEffect(() => {
-    function onKey(event: KeyboardEvent) {
-      if (event.key === "Escape") onClose();
-    }
-    document.addEventListener("keydown", onKey);
-    const previous = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.removeEventListener("keydown", onKey);
-      document.body.style.overflow = previous;
-    };
-  }, [onClose]);
-
   function resetPreview() {
     setScale(1);
     setInk(spec.ink);
@@ -390,27 +265,12 @@ function StyleDialog({
   }
 
   return (
-    <div className="scrim" onClick={onClose}>
-      <div
-        className="dialog"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="style-title"
-        onClick={(event) => event.stopPropagation()}
-      >
-        <div className="dialogBar">
-          <p className="uses">
-            {style.uses
-              .map((id) => USES.find((use) => use.id === id)?.label)
-              .filter(Boolean)
-              .join(" · ")}
-          </p>
-          <button type="button" className="textBtn" onClick={onClose}>
-            Close
-          </button>
-        </div>
-        <div className="titleRow">
-          <h2 id="style-title">{style.name}</h2>
+    <article className="styleSheet">
+      <a className="textBtn styleBack" href="/">
+        Design gallery
+      </a>
+      <div className="titleRow">
+        <h1 id="style-title">{style.name}</h1>
           <button
             type="button"
             className={saved ? "heart on" : "heart"}
@@ -421,7 +281,7 @@ function StyleDialog({
             {saved ? "♥" : "♡"}
           </button>
         </div>
-        <div className="dialogStage">
+        <div className="styleFrame">
           <div
             className="tuneFrame"
             style={{
@@ -527,7 +387,9 @@ function StyleDialog({
             className="textBtn removeDesign"
             onClick={() => {
               void removeDesign(style.id)
-                .then(onClose)
+                .then(() => {
+                  window.location.assign("/");
+                })
                 .catch((error: unknown) => {
                   setMessage(error instanceof Error ? error.message : "Couldn't remove that.");
                 });
@@ -537,8 +399,7 @@ function StyleDialog({
           </button>
         ) : null}
         {message ? <p className="formNote">{message}</p> : null}
-      </div>
-    </div>
+    </article>
   );
 }
 
